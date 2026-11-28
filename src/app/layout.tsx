@@ -21,6 +21,9 @@ const manrope = Manrope({
   display: "swap",
 });
 
+/** Google Search Console "HTML tag" code: only the content="…" value. Public by design. */
+const GOOGLE_SITE_VERIFICATION = process.env.GOOGLE_SITE_VERIFICATION ?? "";
+
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSiteSettings();
   const base = await getBaseUrl();
@@ -38,6 +41,8 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: "en_IN",
     },
     twitter: { card: "summary_large_image", title: site.seo.title, description: site.description },
+    // Google Search Console ownership check (the code from its "HTML tag" method).
+    ...(GOOGLE_SITE_VERIFICATION ? { verification: { google: GOOGLE_SITE_VERIFICATION } } : {}),
   };
 }
 

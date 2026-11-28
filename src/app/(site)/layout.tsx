@@ -5,6 +5,9 @@ import { getActiveSocialLinks, getPeopleByIds, getPeopleInstagram, getPeopleStyl
 import { getBaseUrl } from "@/lib/site-url";
 import { SiteIntro, type IntroPerson } from "@/sections/home/SiteIntro";
 
+/** Other ways people write the name, so searches for them still find the site. */
+const ALTERNATE_NAMES = ["SL Minigolf Association", "SLMGA", "SL Mini Golf"];
+
 /** The public website: header, footer and organisation structured data. */
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const site = await getSiteSettings();
@@ -19,18 +22,25 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   // Structured data: lets search engines connect the site to its official profiles.
   const organization = {
     "@context": "https://schema.org",
-    "@type": "Organization",
+    "@type": "SportsOrganization",
     name: site.name,
+    alternateName: ALTERNATE_NAMES,
+    sport: "Mini golf",
+    areaServed: [{ "@type": "State", name: "Maharashtra" }, { "@type": "Country", name: "India" }],
+    founder: { "@type": "Person", name: owner.name },
     description: site.description,
     url: base.toString(),
     logo: new URL("/brand/icon-512.png", base).toString(),
     ...(site.contact.email ? { email: site.contact.email } : {}),
     ...(social.length ? { sameAs: social.map((s) => s.url) } : {}),
   };
+  // Tells Google the site's name (shown above the result) and its other spellings.
+  const website = { "@context": "https://schema.org", "@type": "WebSite", name: site.name, alternateName: ALTERNATE_NAMES, url: base.toString() };
 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(website).replace(/</g, "\\u003c") }} />
       {/* Homepage opening animation; lives here (not in the page) so it covers the screen. */}
       <SiteIntro tagline={site.tagline} people={introPeople} />
       {/* Vercel Web Analytics: visitors and page views on the public site (the admin is not counted). */}
