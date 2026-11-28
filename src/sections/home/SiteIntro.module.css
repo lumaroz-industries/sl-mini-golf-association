@@ -5,8 +5,8 @@
  *   1.00 s  the founder's act is revealed along the slash, led by a blade of light
  *   1.40 s  Act 2: the founder, gold (≈2 s)
  *   3.00 s  the designer's act is revealed the same way; the founder falls back
- *   3.40 s  Act 3: the designer, diamond — the longest act (≈4 s)
- *   7.40 s  fades gently into the website on its own (data-leave)
+ *   3.40 s  Act 3: the designer, diamond (≈2 s, the same as the founder)
+ *   5.40 s  fades gently into the website on its own (data-leave)
  *
  * The sound cues in introSound.ts follow the same timeline.
  * Everything animates with transform and opacity only — the graphics card
@@ -817,7 +817,7 @@
 }
 
 .person[data-finish="diamond"] .handle {
-  animation-delay: calc(var(--t) + 1.5s);
+  animation-delay: calc(var(--t) + 1s);
 }
 
 .enter {
@@ -828,8 +828,8 @@
   text-transform: uppercase;
   color: rgb(214 236 250 / 0.7);
   animation:
-    rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--t) + 2.8s) both,
-    breathe 1.4s ease-in-out calc(var(--t) + 3.4s) infinite;
+    rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--t) + 1.3s) both,
+    breathe 1.4s ease-in-out calc(var(--t) + 1.9s) infinite;
 }
 
 @keyframes breathe {
@@ -894,7 +894,7 @@
   opacity: 0;
   transform: scaleX(0);
   will-change: transform, opacity;
-  animation: flare 1.1s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--t) + 2.3s) both;
+  animation: flare 1.1s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--t) + 1.1s) both;
   pointer-events: none;
 }
 
@@ -913,11 +913,11 @@
   }
 }
 
-/* Slow push-in on the designer, for the longer act. */
+/* Slow push-in on the designer. */
 .person[data-act="3"] .portrait {
   animation:
     portraitIn 1s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--t) + 0.05s) both,
-    pushIn 4s ease-out calc(var(--t) + 1s) forwards;
+    pushIn 2s ease-out calc(var(--t) + 0.6s) forwards;
 }
 
 @keyframes pushIn {
