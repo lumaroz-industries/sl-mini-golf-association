@@ -22,7 +22,7 @@ const manrope = Manrope({
 });
 
 /** Google Search Console "HTML tag" code: only the content="…" value. Public by design. */
-const GOOGLE_SITE_VERIFICATION = process.env.GOOGLE_SITE_VERIFICATION ?? "";
+const GOOGLE_SITE_VERIFICATION = process.env.GOOGLE_SITE_VERIFICATION ?? "2W1tvPnzRfr44O-92NbESSRf-470MXOn0ZpVjmgKj8E";
 
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSiteSettings();
