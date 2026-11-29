@@ -12,11 +12,12 @@ type Card = "state" | "national" | "international";
 const DEFAULT_BACKDROP: Record<Card, Backdrop> = { national: "black", state: "black", international: "green" };
 
 /**
- * A player's card photo, made automatically: the uploaded portrait has its
- * background removed on this device and is framed for the card on the
- * backdrop that suits the player's card (Black studio for National and
- * State, Green studio for International). Another backdrop, or the original
- * photo, can be picked. Uploaded straight away; live with the next Publish.
+ * A player's card photo. The uploaded portrait is used as it is until
+ * "Remove background" is pressed: then the background is removed on this
+ * device and the photo is framed for the card on the backdrop that suits the
+ * player's card (Black studio for National and State, Green studio for
+ * International); another backdrop, or the original photo, can be picked.
+ * Uploaded straight away; live with the next Publish.
  */
 export function CardPhotoField({
   label,
@@ -37,7 +38,7 @@ export function CardPhotoField({
 }) {
   const [cut, setCut] = useState<Cutout | null>(null);
   const [file, setFile] = useState<File>();
-  const [backdrop, setBackdrop] = useState<Backdrop>(DEFAULT_BACKDROP[card]);
+  const [backdrop, setBackdrop] = useState<Backdrop>("original");
   const [touched, setTouched] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
@@ -51,25 +52,44 @@ export function CardPhotoField({
   // The card type changed and no background was picked by hand: follow it.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- follow the card type until chosen by hand
-    if (!touched) setBackdrop(DEFAULT_BACKDROP[card]);
-  }, [card, touched]);
+    if (cut && !touched) setBackdrop(DEFAULT_BACKDROP[card]);
+  }, [card, touched, cut]);
 
   async function pick(f?: File) {
     if (!f) return;
     setError("");
     if (!slug) return setError("Add the player's name first (it sets the web address the photo is stored under).");
-    setFile(f);
+    // The photo goes up as it is; the background is only removed on request.
     setCut(null);
+    setTouched(false);
+    setBackdrop("original");
+    setFile(f);
     setPreview(URL.createObjectURL(f));
-    setStatus("Removing the background…");
+  }
+
+  /** "Remove background": cut the person out, then frame them on the card's backdrop. */
+  async function removeBackground() {
+    setError("");
+    let f = file;
     try {
+      if (!f) {
+        // A photo saved earlier: fetch it to work on.
+        if (!value?.src) return;
+        setStatus("Loading the photo…");
+        const res = await fetch(value.src);
+        if (!res.ok) throw new Error("load");
+        const blob = await res.blob();
+        f = new File([blob], value.src.split("/").pop() || "photo", { type: blob.type || "image/webp" });
+      }
+      setStatus("Removing the background…");
       const c = await cutOut(f, (share) => setStatus(`Getting the background remover ready (first time only)… ${Math.round(share * 100)}%`));
+      setTouched(false);
+      setBackdrop(DEFAULT_BACKDROP[card]);
       setCut(c);
+      setFile(f);
     } catch {
       setStatus("");
-      setError("Couldn't remove the background automatically, so the original photo is used. You can try the Card Maker.");
-      setBackdrop("original");
-      setTouched(true);
+      setError("Couldn't remove the background, so the photo stays as it is. You can try the Card Maker.");
     }
   }
 
@@ -124,9 +144,16 @@ export function CardPhotoField({
         <div className={s.form} style={{ gap: 14 }}>
           <p className={s.help}>
             {help ??
-              "Upload a clear front-facing portrait. The background is removed on this device and replaced with the card's studio background (Black for National and State cards, Green for International). The face and skin tone are not changed."}
+              "Upload a clear front-facing portrait. It is used as it is. To swap the background, press Remove background: it is removed on this device and you can pick the card's studio background (Black for National and State cards, Green for International). The face and skin tone are not changed."}
           </p>
-          {file && (
+          {(file || value) && !cut && (
+            <div>
+              <button type="button" className={`${s.btn} ${s.small}`} disabled={!!status} onClick={removeBackground}>
+                Remove background
+              </button>
+            </div>
+          )}
+          {cut && (
             <div className={s.choice} role="radiogroup" aria-label="Background">
               {BACKDROPS.map((b) => (
                 <label key={b.id}>
