@@ -72,21 +72,6 @@
       "draft": false
     },
     {
-      "id": "pranali-rakhade",
-      "name": "Pranali Rakhade",
-      "role": "Chandrapur Coach",
-      "level": "maharashtra",
-      "organisation": "Chandrapur District MiniGolf Association",
-      "photo": {
-        "src": "/officials/pranali-rakhade/pranali-rakhade-cutout-892m.webp",
-        "alt": "Pranali Rakhade",
-        "width": 1048,
-        "height": 1448
-      },
-      "district": "Chandrapur",
-      "draft": false
-    },
-    {
       "id": "shubham-deshmukh",
       "name": "Shubham Deshmukh",
       "role": "Secretary",
@@ -126,6 +111,21 @@
         "src": "/officials/pritam-chaudhari/pritam-chaudhari-cutout-xgvx.webp",
         "alt": "Pritam Chaudhari",
         "width": 994,
+        "height": 1448
+      },
+      "district": "Chandrapur",
+      "draft": false
+    },
+    {
+      "id": "pranali-rakhade",
+      "name": "Pranali Rakhade",
+      "role": "Chandrapur Coach",
+      "level": "maharashtra",
+      "organisation": "Chandrapur District MiniGolf Association",
+      "photo": {
+        "src": "/officials/pranali-rakhade/pranali-rakhade-cutout-892m.webp",
+        "alt": "Pranali Rakhade",
+        "width": 1048,
         "height": 1448
       },
       "district": "Chandrapur",
