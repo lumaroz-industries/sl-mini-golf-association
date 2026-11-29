@@ -1,13 +1,18 @@
 {
   "slug": "player-b",
-  "name": "Player B",
+  "name": "Harshada Chavhan",
   "gender": "female",
   "card": "national",
   "photo": {
     "src": "/players/player-b/player-b-card-g9vn.webp",
-    "alt": "Player B",
+    "alt": "Harshada Chavhan",
     "width": 960,
     "height": 1200
+  },
+  "medals": {
+    "gold": 1,
+    "silver": 1,
+    "bronze": 1
   },
   "results": [],
   "draft": false
