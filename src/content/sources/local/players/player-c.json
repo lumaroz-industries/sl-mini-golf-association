@@ -1,13 +1,18 @@
 {
   "slug": "player-c",
-  "name": "Player C",
+  "name": "Anushka Vaidya",
   "gender": "female",
   "card": "international",
   "photo": {
     "src": "/players/player-c/player-c-card-j8id.webp",
-    "alt": "Player C",
+    "alt": "Anushka Vaidya",
     "width": 960,
     "height": 1200
+  },
+  "medals": {
+    "gold": 4,
+    "silver": 2,
+    "bronze": 3
   },
   "results": [],
   "draft": false
