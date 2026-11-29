@@ -9,6 +9,10 @@
     "width": 960,
     "height": 1200
   },
+  "medals": {
+    "gold": 1,
+    "bronze": 3
+  },
   "results": [],
   "draft": false
 }
