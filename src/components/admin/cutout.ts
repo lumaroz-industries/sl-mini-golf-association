@@ -112,7 +112,7 @@ export async function cutOut(file: Blob, onProgress?: (share: number) => void): 
 
   // Already cut out (a PNG or WebP with a transparent background): its own
   // transparency is cleaner than anything the model could find, so use it.
-  const own = ownCutout(photo);
+  const own = ownCutout(photo) ?? greenScreenCutout(photo);
   if (own) return own;
 
   const { ort, s } = await loadEngine(onProgress);
@@ -200,6 +200,62 @@ function ownCutout(photo: HTMLCanvasElement): Cutout | null {
   const alpha = new Float32Array(sw * sh);
   for (let i = 0; i < sw * sh; i++) alpha[i] = sp[i * 4 + 3] / 255;
   return { photo, matte, frame: autoFrame(alpha, sw, sh, W / sw), backdropLum: 0 };
+}
+
+/**
+ * For a photo taken on a green screen: keys the green out by colour (cleaner
+ * than the model on fine hair) and takes the green glow off the edges.
+ * Returns null when the background isn't a green screen.
+ */
+function greenScreenCutout(photo: HTMLCanvasElement): Cutout | null {
+  const W = photo.width;
+  const H = photo.height;
+  const pctx = photo.getContext("2d", { willReadFrequently: true })!;
+  const img = pctx.getImageData(0, 0, W, H);
+  const d = img.data;
+  const n = W * H;
+  // How green a pixel is: its green above the stronger of red and blue.
+  const excess = (i: number) => d[i * 4 + 1] - Math.max(d[i * 4], d[i * 4 + 2]);
+  // Green screen = most of the top and side borders are strongly green.
+  const band = Math.max(2, Math.round(Math.min(W, H) * 0.03));
+  let edge = 0;
+  let green = 0;
+  for (let y = 0; y < H * 0.8; y += 2)
+    for (let x = 0; x < W; x += 2) {
+      if (y >= band && x >= band && x < W - band) continue;
+      edge++;
+      if (excess(y * W + x) > 70) green++;
+    }
+  if (!edge || green / edge < 0.7) return null;
+
+  const matte = canvas(W, H);
+  const mctx = matte.getContext("2d")!;
+  const m = mctx.createImageData(W, H);
+  for (let i = 0; i < n; i++) {
+    const e = excess(i);
+    // Clearly green → background; no green excess → person; soft in between (hair).
+    const a = Math.min(1, Math.max(0, 1 - (e - 18) / 70));
+    // Despill: no pixel may be greener than its red/blue allow.
+    const r = d[i * 4];
+    const b = d[i * 4 + 2];
+    d[i * 4 + 1] = Math.min(d[i * 4 + 1], Math.max(r, b) + 4);
+    d[i * 4 + 3] = 255;
+    m.data[i * 4] = m.data[i * 4 + 1] = m.data[i * 4 + 2] = 255;
+    m.data[i * 4 + 3] = Math.round(a * 255);
+  }
+  mctx.putImageData(m, 0, 0);
+  pctx.putImageData(img, 0, 0);
+
+  const r = Math.min(1, 512 / Math.min(W, H));
+  const sw = Math.max(1, Math.round(W * r));
+  const sh = Math.max(1, Math.round(H * r));
+  const small = canvas(sw, sh);
+  const sctx = small.getContext("2d", { willReadFrequently: true })!;
+  sctx.drawImage(matte, 0, 0, sw, sh);
+  const sp = sctx.getImageData(0, 0, sw, sh).data;
+  const sa = new Float32Array(sw * sh);
+  for (let i = 0; i < sw * sh; i++) sa[i] = sp[i * 4 + 3] / 255;
+  return { photo, matte, frame: autoFrame(sa, sw, sh, W / sw), backdropLum: 0 };
 }
 
 /**
