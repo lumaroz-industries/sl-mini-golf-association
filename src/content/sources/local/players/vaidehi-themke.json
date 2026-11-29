@@ -1,0 +1,24 @@
+{
+  "slug": "vaidehi-themke",
+  "name": "Vaidehi Themke",
+  "gender": "female",
+  "card": "international",
+  "photo": {
+    "src": "/players/vaidehi-themke/confident-portrait-in-navy-blazer-i5vx.webp",
+    "alt": "Vaidehi Themke",
+    "width": 1112,
+    "height": 1415
+  },
+  "intlPhoto": {
+    "src": "/players/vaidehi-themke/confident-portrait-in-navy-blazer-o1ep.webp",
+    "alt": "Vaidehi Themke",
+    "width": 1112,
+    "height": 1415
+  },
+  "medals": {
+    "gold": 1,
+    "bronze": 3
+  },
+  "results": [],
+  "draft": false
+}
