@@ -95,7 +95,6 @@ const canvas = (w: number, h: number) => {
 };
 
 export async function cutOut(file: Blob, onProgress?: (share: number) => void): Promise<Cutout> {
-  const { ort, s } = await loadEngine(onProgress);
   let bitmap: ImageBitmap;
   try {
     bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
@@ -111,6 +110,12 @@ export async function cutOut(file: Blob, onProgress?: (share: number) => void): 
   pctx.drawImage(bitmap, 0, 0, W, H);
   bitmap.close();
 
+  // Already cut out (a PNG or WebP with a transparent background): its own
+  // transparency is cleaner than anything the model could find, so use it.
+  const own = ownCutout(photo);
+  if (own) return own;
+
+  const { ort, s } = await loadEngine(onProgress);
   // MODNet input: shortest edge 512, both sides multiples of 32, (x/255 − 0.5)/0.5.
   const r = 512 / Math.min(W, H);
   const mw = Math.max(32, Math.round((W * r) / 32) * 32);
@@ -155,6 +160,46 @@ export async function cutOut(file: Blob, onProgress?: (share: number) => void): 
   const backdropLum = lumN ? lumSum / lumN : 0;
 
   return { photo, matte, frame: autoFrame(alpha, mw, mh, W / mw), backdropLum };
+}
+
+/**
+ * For a photo whose background is already transparent: the matte is its alpha
+ * channel and the photo is made opaque (so the edges aren't faded twice).
+ * Returns null for an ordinary photo.
+ */
+function ownCutout(photo: HTMLCanvasElement): Cutout | null {
+  const W = photo.width;
+  const H = photo.height;
+  const pctx = photo.getContext("2d", { willReadFrequently: true })!;
+  const img = pctx.getImageData(0, 0, W, H);
+  const d = img.data;
+  const n = W * H;
+  let clear = 0;
+  for (let i = 0; i < n; i++) if (d[i * 4 + 3] < 16) clear++;
+  if (clear < n * 0.03) return null;
+
+  const matte = canvas(W, H);
+  const mctx = matte.getContext("2d")!;
+  const m = mctx.createImageData(W, H);
+  for (let i = 0; i < n; i++) {
+    m.data[i * 4] = m.data[i * 4 + 1] = m.data[i * 4 + 2] = 255;
+    m.data[i * 4 + 3] = d[i * 4 + 3];
+    d[i * 4 + 3] = 255;
+  }
+  mctx.putImageData(m, 0, 0);
+  pctx.putImageData(img, 0, 0);
+
+  // Framing from a smaller copy of the alpha (as for the model's matte).
+  const r = Math.min(1, 512 / Math.min(W, H));
+  const sw = Math.max(1, Math.round(W * r));
+  const sh = Math.max(1, Math.round(H * r));
+  const small = canvas(sw, sh);
+  const sctx = small.getContext("2d", { willReadFrequently: true })!;
+  sctx.drawImage(matte, 0, 0, sw, sh);
+  const sp = sctx.getImageData(0, 0, sw, sh).data;
+  const alpha = new Float32Array(sw * sh);
+  for (let i = 0; i < sw * sh; i++) alpha[i] = sp[i * 4 + 3] / 255;
+  return { photo, matte, frame: autoFrame(alpha, sw, sh, W / sw), backdropLum: 0 };
 }
 
 /**
@@ -276,6 +321,30 @@ export function autoFrame(alpha: Float32Array, w: number, h: number, toPhoto: nu
     return { a, b, width: b - a + 1 };
   };
 
+  /**
+   * Scale that makes the body (shoulders and folded arms) about 76% of the frame wide
+   * (the size the existing cards have):
+   * the width of the run through the person's centre line, row by row, taking a
+   * high percentile so the widest rows count but stray specks off the body don't.
+   */
+  const bodyFit = () => {
+    const widths: number[] = [];
+    let c = cx;
+    for (let y = top; y < h; y++) {
+      if (!on(c, y)) continue;
+      let a = c;
+      let b = c;
+      while (a > 0 && on(a - 1, y)) a--;
+      while (b < w - 1 && on(b + 1, y)) b++;
+      widths.push(b - a + 1);
+      c = Math.round((a + b) / 2);
+    }
+    if (widths.length < 20) return 0;
+    widths.sort((x, y) => x - y);
+    const body = widths[Math.floor(widths.length * 0.9)];
+    return (0.76 * FRAME.width) / (body * toPhoto);
+  };
+
   let headW = 0;
   let headCx = cx;
   let neck = -1;
@@ -295,7 +364,11 @@ export function autoFrame(alpha: Float32Array, w: number, h: number, toPhoto: nu
         // Shoulders reached: sanity-check the head's proportions.
         const headH = y - top;
         if (headH > headW * 0.8 && headH < headW * 2.4) {
-          const scale = (FRAME.headWidth * FRAME.width) / (headW * toPhoto);
+          // Open or puffy hair makes the head look wider than it is, which would
+          // shrink the whole person: keep the size within reach of the body fit.
+          const byHead = (FRAME.headWidth * FRAME.width) / (headW * toPhoto);
+          const byBody = bodyFit();
+          const scale = byBody ? Math.min(Math.max(byHead, byBody * 0.9), byBody * 1.12) : byHead;
           return { scale, cx: headCx * toPhoto, top: top * toPhoto, confident: true };
         }
         break;
@@ -305,8 +378,8 @@ export function autoFrame(alpha: Float32Array, w: number, h: number, toPhoto: nu
     cx = Math.round((r.a + r.b) / 2);
   }
 
-  // Fallback: fit the outline's width to 85% of the frame.
-  const scale = (0.85 * FRAME.width) / ((right - left + 1) * toPhoto);
+  // Fallback: fit the body's width (not the outline's, which stray specks can widen).
+  const scale = bodyFit() || (0.85 * FRAME.width) / ((right - left + 1) * toPhoto);
   return { scale, cx: ((left + right) / 2) * toPhoto, top: top * toPhoto, confident: false };
 }
 

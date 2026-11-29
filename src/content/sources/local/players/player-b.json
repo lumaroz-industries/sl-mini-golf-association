@@ -1,0 +1,14 @@
+{
+  "slug": "player-b",
+  "name": "Player B",
+  "gender": "female",
+  "card": "national",
+  "photo": {
+    "src": "/players/player-b/player-b-card-g9vn.webp",
+    "alt": "Player B",
+    "width": 960,
+    "height": 1200
+  },
+  "results": [],
+  "draft": false
+}

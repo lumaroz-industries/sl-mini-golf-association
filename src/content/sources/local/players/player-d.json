@@ -1,0 +1,14 @@
+{
+  "slug": "player-d",
+  "name": "Player D",
+  "gender": "female",
+  "card": "international",
+  "photo": {
+    "src": "/players/player-d/player-d-card-dpib.webp",
+    "alt": "Player D",
+    "width": 960,
+    "height": 1200
+  },
+  "results": [],
+  "draft": false
+}

@@ -1,0 +1,14 @@
+{
+  "slug": "player-c",
+  "name": "Player C",
+  "gender": "female",
+  "card": "national",
+  "photo": {
+    "src": "/players/player-c/player-c-card-6su3.webp",
+    "alt": "Player C",
+    "width": 960,
+    "height": 1200
+  },
+  "results": [],
+  "draft": false
+}
