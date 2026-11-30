@@ -3,6 +3,12 @@
   "name": "Tushar Pahanpate",
   "district": "Chandrapur",
   "card": "national",
+  "photo": {
+    "src": "/players/tushar-pahanpate/tushar-pahanpate-card-9gmb.webp",
+    "alt": "Tushar Pahanpate",
+    "width": 960,
+    "height": 1200
+  },
   "medals": {
     "gold": 1,
     "silver": 2
