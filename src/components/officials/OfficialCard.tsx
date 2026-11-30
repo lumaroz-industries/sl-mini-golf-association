@@ -1,5 +1,7 @@
 import Image from "next/image";
 import type { Official } from "@/content/schema";
+import { deriveHandle } from "@/config/social-platforms";
+import { InstagramHandle } from "@/components/ui/InstagramHandle";
 import s from "./OfficialCard.module.css";
 
 /** Initials of a name, skipping titles like "Dr.". */
@@ -130,11 +132,7 @@ export function OfficialCard({ official, revealLabel, role, levelName, orgShort 
         <div className={s.foot}>
           {official?.instagram || official?.email ? (
             <span className={s.links}>
-              {official.instagram && (
-                <a href={official.instagram} target="_blank" rel="noopener noreferrer">
-                  Instagram ↗
-                </a>
-              )}
+              {official.instagram && <InstagramHandle url={official.instagram} handle={deriveHandle("instagram", official.instagram) ?? "Instagram"} name={official.name} />}
               {official.email && (
                 <a href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(official.email)}`} target="_blank" rel="noopener noreferrer">
                   Email ↗

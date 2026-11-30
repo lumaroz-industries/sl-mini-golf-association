@@ -19,9 +19,7 @@
       "platform": "instagram",
       "url": "https://www.instagram.com/pune_minigolf_association/",
       "name": "Pune Minigolf Association",
-      "label": "Pune",
-      "span": "half",
-      "spotlight": "maroon"
+      "label": "Pune"
     },
     {
       "id": "nagpur-minigolf-association",
@@ -29,9 +27,23 @@
       "platform": "instagram",
       "url": "https://www.instagram.com/nagpur_minigolf_association/",
       "name": "Nagpur Minigolf Association",
-      "label": "Nagpur",
-      "span": "half",
-      "spotlight": "orange"
+      "label": "Nagpur"
+    },
+    {
+      "id": "chandrapur-district-minigolf-association",
+      "type": "organisation",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/chandrapur_district_minigolf/",
+      "name": "Chandrapur District Minigolf Association",
+      "label": "Chandrapur"
+    },
+    {
+      "id": "jalgaon-minigolf-association",
+      "type": "organisation",
+      "platform": "instagram",
+      "url": "https://www.instagram.com/jalgaon_minigolf_association/",
+      "name": "Jalgaon Minigolf Association",
+      "label": "Jalgaon"
     },
     {
       "id": "suyash-lahane-instagram",

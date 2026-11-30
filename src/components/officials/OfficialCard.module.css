@@ -328,7 +328,11 @@
   gap: 10px;
 }
 
-.links a {
+.links {
+  align-items: center;
+}
+
+.links a:not([aria-label*="Instagram"]) {
   padding: 8px 16px;
   border-radius: 999px;
   border: 1px solid rgb(227 194 122 / 0.45);
@@ -338,7 +342,7 @@
   transition: background 0.2s, color 0.2s;
 }
 
-.links a:hover {
+.links a:not([aria-label*="Instagram"]):hover {
   background: var(--gold);
   color: #1a1206;
 }

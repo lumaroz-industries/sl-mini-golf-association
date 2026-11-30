@@ -3,7 +3,9 @@ import type { ImageAsset } from "@/content/schema";
 import type { Metadata } from "next";
 import { findNavItem } from "@/config/navigation";
 import { PLATFORMS, deriveHandle } from "@/config/social-platforms";
-import { getActiveSocialLinks, getPeople, getSiteSettings, getSocialPageContent } from "@/content/repository";
+import { getActiveSocialLinks, getDistrictsContent, getPeople, getSiteSettings, getSocialPageContent, sameDistrict } from "@/content/repository";
+import { AssociationCard } from "@/components/social/AssociationCard";
+import assoc from "@/components/social/AssociationCard.module.css";
 import type { SocialPlatform } from "@/content/schema";
 import { ChannelFeature } from "@/components/social/ChannelFeature";
 import { Orbit } from "@/components/social/Orbit";
@@ -35,6 +37,8 @@ type Card = { group: "official" | "organisation" | "person" | "channel" } & (
       spotlight?: "gold" | "diamond" | "silver" | "tricolor" | "maroon" | "orange" | "emerald";
       portrait?: ImageAsset;
       wholePhoto?: boolean;
+      /** City or district (organisations). */
+      place?: string;
     }
   | {
       kind: "channel";
@@ -62,7 +66,11 @@ const GROUPS = [
 ] as const;
 
 export default async function SocialMediaPage() {
-  const [content, site, official, people] = await Promise.all([getSocialPageContent(), getSiteSettings(), getActiveSocialLinks(), getPeople()]);
+  const [content, site, official, people, districts] = await Promise.all([getSocialPageContent(), getSiteSettings(), getActiveSocialLinks(), getPeople(), getDistrictsContent()]);
+  const districtHref = (place?: string) => {
+    const d = districts.districts.find((x) => sameDistrict(x.name, place));
+    return d ? `/players/districts/${d.slug}` : undefined;
+  };
   const person = (id?: string) => {
     if (!id) return undefined;
     const p = people.find((x) => x.id === id);
@@ -111,6 +119,7 @@ export default async function SocialMediaPage() {
         handle,
         tags: [a.type === "person" && p ? p.role : TYPE_TAG[a.type], a.label].filter((t): t is string => Boolean(t)),
         detail: a.description,
+        place: a.label,
       };
     }),
   ];
@@ -156,8 +165,13 @@ export default async function SocialMediaPage() {
       <div className={`container ${styles.cards}`}>
         {cards.length > 0 ? (
           GROUPS.filter((g) => cards.some((c) => c.group === g.id)).map((g, gi) => {
-            const list = cards.filter((c) => c.group === g.id);
-            if (!list.length) return null;
+            const all = cards.filter((c) => c.group === g.id);
+            if (!all.length) return null;
+            // Organisations: the national federation as a big card, then every
+            // district association in the same compact design.
+            const isAssociation = (c: Card) => c.group === "organisation" && c.kind === "profile" && c.spotlight !== "tricolor";
+            const list = all.filter((c) => !isAssociation(c));
+            const associations = all.filter(isAssociation);
             return (
               <section key={g.id} className={styles.group} aria-labelledby={`group-${g.id}`}>
                 <header className={styles.groupHead}>
@@ -166,10 +180,11 @@ export default async function SocialMediaPage() {
                       {String(gi + 1).padStart(2, "0")}
                     </span>
                     {g.title}
-                    <span className={styles.groupCount}>{list.length}</span>
+                    <span className={styles.groupCount}>{all.length}</span>
                   </h2>
                   <p className={styles.groupNote}>{g.note}</p>
                 </header>
+                {list.length > 0 && (
                 <Spotlight className={social.bento}>
                   {list.map((c, i) => (
                     <li key={c.id} className={social.cell} data-span={c.span} style={{ "--i": i } as React.CSSProperties}>
@@ -181,6 +196,18 @@ export default async function SocialMediaPage() {
                     </li>
                   ))}
                 </Spotlight>
+                )}
+                {associations.length > 0 && (
+                  <ul className={assoc.grid} style={{ marginTop: list.length ? "clamp(12px, 1.6vw, 18px)" : 0 }}>
+                    {associations.map((c) =>
+                      c.kind === "profile" ? (
+                        <li key={c.id}>
+                          <AssociationCard name={c.name} place={c.place} url={c.url} handle={c.handle} districtHref={districtHref(c.place)} />
+                        </li>
+                      ) : null,
+                    )}
+                  </ul>
+                )}
               </section>
             );
           })
