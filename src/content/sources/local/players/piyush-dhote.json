@@ -1,8 +1,15 @@
 {
   "slug": "piyush-dhote",
   "name": "Piyush Dhote",
+  "gender": "male",
   "district": "Chandrapur",
   "card": "national",
+  "photo": {
+    "src": "/players/piyush-dhote/piyush-dhote-card-f9zp.webp",
+    "alt": "Piyush Dhote",
+    "width": 960,
+    "height": 1200
+  },
   "medals": {
     "gold": 1,
     "silver": 2
