@@ -15,6 +15,7 @@ const LINKS = [
   { href: "/admin/players", label: "Players" },
   { href: "/admin/officials", label: "Officials" },
   { href: "/admin/card-maker", label: "Card Maker" },
+  { href: "/admin/analytics", label: "Analytics" },
   { href: "/admin/help", label: "Help" },
 ];
 

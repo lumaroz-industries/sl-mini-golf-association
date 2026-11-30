@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/footer/SiteFooter";
 import { getActiveSocialLinks, getPeopleByIds, getPeopleInstagram, getPeopleStyle, getSiteSettings } from "@/content/repository";
 import { getBaseUrl } from "@/lib/site-url";
 import { SiteIntro, type IntroPerson } from "@/sections/home/SiteIntro";
+import { Tracker } from "@/components/analytics/Tracker";
 
 /** Other ways people write the name, so searches for them still find the site. */
 const ALTERNATE_NAMES = ["SL Minigolf Association", "SLMGA", "SL Mini Golf"];
@@ -45,6 +46,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <SiteIntro tagline={site.tagline} people={introPeople} />
       {/* Vercel Web Analytics: visitors and page views on the public site (the admin is not counted). */}
       <Analytics />
+      <Tracker />
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
