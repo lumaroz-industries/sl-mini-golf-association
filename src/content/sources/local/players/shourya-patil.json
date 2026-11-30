@@ -3,6 +3,12 @@
   "name": "Shourya Patil",
   "district": "Chandrapur",
   "card": "national",
+  "photo": {
+    "src": "/players/shourya-patil/shourya-patil-card-7opm.webp",
+    "alt": "Shourya Patil",
+    "width": 960,
+    "height": 1200
+  },
   "medals": {
     "gold": 1,
     "silver": 2
