@@ -1,16 +1,16 @@
 {
   "slug": "player-d",
-  "name": "Vaidehi Themke",
+  "name": "Vaidehi Thamke",
   "gender": "female",
   "card": "international",
   "photo": {
     "src": "/players/player-d/player-d-card-dpib.webp",
-    "alt": "Vaidehi Themke",
+    "alt": "Vaidehi Thamke",
     "width": 960,
     "height": 1200
   },
   "medals": {
-    "gold": 1,
+    "gold": 2,
     "bronze": 3
   },
   "results": [],
