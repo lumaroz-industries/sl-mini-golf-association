@@ -1,8 +1,15 @@
 {
   "slug": "harshal-bothara",
   "name": "Harshal Bothara",
+  "gender": "female",
   "district": "Chandrapur",
   "card": "national",
+  "photo": {
+    "src": "/players/harshal-bothara/harshal-bothara-card-2cwm.webp",
+    "alt": "Harshal Bothara",
+    "width": 960,
+    "height": 1200
+  },
   "medals": {
     "gold": 2,
     "silver": 2
