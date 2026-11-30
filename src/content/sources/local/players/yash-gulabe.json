@@ -1,8 +1,15 @@
 {
   "slug": "yash-gulabe",
   "name": "Yash Gulabe",
+  "gender": "male",
   "district": "Chandrapur",
   "card": "national",
+  "photo": {
+    "src": "/players/yash-gulabe/yash-gulabe-card-lobj.webp",
+    "alt": "Yash Gulabe",
+    "width": 960,
+    "height": 1200
+  },
   "medals": {
     "gold": 1,
     "silver": 2
