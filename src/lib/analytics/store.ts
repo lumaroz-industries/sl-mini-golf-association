@@ -1,4 +1,5 @@
 import "server-only";
+import { githubConfig } from "@/lib/admin/storage";
 
 /**
  * Website analytics, kept in a small Redis database (Upstash, connected to the
@@ -13,7 +14,8 @@ import "server-only";
  *   pages:d:<day>   page views per page path, per day
  *   app             everyone who has opened the Android app (HyperLogLog, forever)
  *   live:app        app visitors seen recently (set, expires 10 minutes after the last one)
- *   downloads       APK downloads through /download (counter, forever)
+ *   downloads       APK downloads through /download (counter, forever); the page shows
+ *                   GitHub's all-time count for the APK, which also covers older downloads
  */
 
 const url = () => process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL ?? "";
@@ -76,12 +78,36 @@ export async function recordDownload() {
   await redis([["INCR", `${P}downloads`]]);
 }
 
+/**
+ * All-time APK downloads, as counted by GitHub for every release of the
+ * website app (every way of downloading it, since the very first release).
+ * Null when GitHub can't be reached.
+ */
+async function githubDownloads(): Promise<number | null> {
+  const { token, repo, api } = githubConfig();
+  if (!repo) return null;
+  try {
+    const res = await fetch(`${api}/repos/${repo}/releases?per_page=100`, {
+      headers: { Accept: "application/vnd.github+json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      next: { revalidate: 300 },
+    });
+    if (!res.ok) return null;
+    const releases = (await res.json()) as Array<{ assets?: Array<{ name: string; download_count: number }> }>;
+    let n = 0;
+    for (const r of releases) for (const a of r.assets ?? []) if (a.name === "SL-Mini-Golf.apk") n += a.download_count;
+    return n;
+  } catch {
+    return null;
+  }
+}
+
 export interface Stats {
   live: number;
   liveApp: number;
   visitors: { day: number; week: number; month: number };
   views: { day: number; week: number; month: number };
-  app: { users: number; downloads: number };
+  /** users: opened the app (since analytics began); downloads: all-time (GitHub), button: via the website's buttons since analytics began. */
+  app: { users: number; downloads: number; button: number };
   daily: Array<{ day: string; visitors: number; views: number }>;
   pages: Array<{ path: string; views: number }>;
   at: number;
@@ -104,7 +130,7 @@ export async function stats(): Promise<Stats> {
     ...days.map((k): Cmd => ["PFCOUNT", `${P}uv:d:${k}`]),
     ...days.slice(0, 7).map((k): Cmd => ["HGETALL", `${P}pages:d:${k}`]),
   ];
-  const r = await redis(cmds);
+  const [r, gh] = await Promise.all([redis(cmds), githubDownloads()]);
   const num = (v: unknown) => Number(v ?? 0) || 0;
   const sum = (v: unknown) => (Array.isArray(v) ? v.reduce((a: number, x) => a + num(x), 0) : 0);
   const dayViews = (r[5] as unknown[]) ?? [];
@@ -130,7 +156,7 @@ export async function stats(): Promise<Stats> {
     liveApp,
     visitors: { day: num(r[1]), week: num(r[2]), month: num(r[3]) },
     views: { day: sum(r[4]), week: sum(dayViews.slice(0, 7)), month: sum(dayViews) },
-    app: { users: num(r[6]), downloads: num(r[7]) },
+    app: { users: num(r[6]), downloads: gh ?? num(r[7]), button: num(r[7]) },
     daily: days
       .map((k, i) => ({ day: `${k.slice(0, 4)}-${k.slice(4, 6)}-${k.slice(6, 8)}`, visitors: num(r[9 + i]), views: num(dayViews[i]) }))
       .reverse(),

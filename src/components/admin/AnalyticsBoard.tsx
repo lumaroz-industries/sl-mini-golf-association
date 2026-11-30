@@ -63,11 +63,13 @@ export function AnalyticsBoard({ initial }: { initial: Stats }) {
             <dd>{fmt(s.app.users)}</dd>
           </div>
           <div>
-            <dt>APK downloads</dt>
+            <dt>APK downloads · all time</dt>
             <dd>{fmt(s.app.downloads)}</dd>
           </div>
         </dl>
-        <p className={a.note}>People who already had the app are counted the first time they open it after this update. Downloads are counted from the website's download buttons.</p>
+        <p className={a.note}>
+          Downloads are every download of the APK since the first release (counted by GitHub){s.app.button ? `; ${fmt(s.app.button)} of them from the website's buttons since analytics began` : ""}. People who already had the app are counted under “Opened the app” the first time they open it after analytics began.
+        </p>
       </section>
 
       <section className={`${a.card} ${a.visits}`}>
@@ -118,7 +120,14 @@ export function AnalyticsBoard({ initial }: { initial: Stats }) {
 
       <p className={a.foot}>
         Updated {new Date(s.at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
-        {stale ? " · couldn't refresh, retrying" : ""}. Counts are anonymous: no names or IP addresses are stored. Counting started with this update.
+        {stale ? " · couldn't refresh, retrying" : ""}. Counts are anonymous: no names or IP addresses are stored.
+      </p>
+      <p className={a.foot}>
+        Visits are counted here from 30 November 2026. Visits before that are in Vercel Web Analytics:{" "}
+        <a href="https://vercel.com/dashboard" target="_blank" rel="noopener noreferrer" style={{ color: "#e3c27a", textDecoration: "underline" }}>
+          Vercel → the project → Analytics
+        </a>
+        .
       </p>
     </div>
   );
