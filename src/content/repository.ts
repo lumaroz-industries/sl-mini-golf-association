@@ -10,7 +10,7 @@ import "server-only";
 import { cache } from "react";
 import { deriveHandle } from "@/config/social-platforms";
 import { z } from "zod";
-import { ArticleCategory, ArticlesPageContent, GalleryPageContent, OfficialsPageContent, PlayersPageContent, type PlayerSection, UpdatesPageContent, ContactContent, HomeContent, Person, SiteSettings, SocialPageContent, type ImageAsset, type SocialLink } from "./schema";
+import { ArticleCategory, ArticlesPageContent, DistrictsContent, districtLevel, GalleryPageContent, OfficialsPageContent, PlayersPageContent, type PlayerSection, UpdatesPageContent, ContactContent, HomeContent, Person, SiteSettings, SocialPageContent, type ImageAsset, type SocialLink } from "./schema";
 import { loadArticles, type RawArticle } from "./articles";
 import { loadUpdates, type RawUpdate } from "./updates";
 import { loadGallery, type GalleryAlbum } from "./gallery";
@@ -26,6 +26,7 @@ import updatesPageJson from "./sources/local/updates.json";
 import galleryPageJson from "./sources/local/gallery.json";
 import playersJson from "./sources/local/players.json";
 import officialsJson from "./sources/local/officials.json";
+import districtsJson from "./sources/local/districts.json";
 
 interface ContentSource {
   site(): Promise<unknown>;
@@ -257,6 +258,27 @@ export const getPlayers = cache(async () => loadPlayers());
 
 export async function getPlayer(slug: string) {
   return (await getPlayers()).find((p) => p.slug === slug);
+}
+
+/** The districts with their own page under Players, in the admins' order. */
+export const getDistrictsContent = cache(async (): Promise<DistrictsContent> => parse(DistrictsContent, districtsJson, "districts"));
+
+export async function getDistrict(slug: string) {
+  return (await getDistrictsContent()).districts.find((d) => d.slug === slug);
+}
+
+/** Same district name, ignoring case and spaces ("chandrapur " = "Chandrapur"). */
+export const sameDistrict = (a?: string, b?: string) => !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/** A district's players (published), International first, then National, then State; A–Z within each. */
+export async function getDistrictPlayers(name: string) {
+  const order = { international: 0, national: 1, state: 2 } as const;
+  return (await getPlayers()).filter((p) => sameDistrict(p.district, name)).sort((a, b) => order[a.card ?? "state"] - order[b.card ?? "state"] || a.name.localeCompare(b.name));
+}
+
+/** A district's main official(s): officials whose level is the district's. */
+export async function getDistrictOfficials(slug: string) {
+  return (await getOfficialsPageContent()).officials.filter((o) => o.level === districtLevel(slug));
 }
 
 /** A level section's players (International, National or State), in the admins' order (unknown or draft players are left out). */

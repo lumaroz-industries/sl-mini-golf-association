@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { findNavItem } from "@/config/navigation";
-import { getPlayers, getPlayersPageContent, getSectionPlayers, getTopSeven } from "@/content/repository";
+import { getDistrictsContent, getPlayers, getPlayersPageContent, getSectionPlayers, getTopSeven, sameDistrict } from "@/content/repository";
+import { DistrictLinks } from "@/components/players/DistrictLinks";
 import { playerSections, type PlayerSection } from "@/content/schema";
 
 /** Level sections shown on the page, in order. */
@@ -34,7 +35,7 @@ function Heading({ text }: { text: string }) {
 }
 
 export default async function PlayersPage() {
-  const [content, top, players, ...sectionLists] = await Promise.all([getPlayersPageContent(), getTopSeven(), getPlayers(), ...SHOWN.map((s) => getSectionPlayers(s))]);
+  const [content, top, players, districts, ...sectionLists] = await Promise.all([getPlayersPageContent(), getTopSeven(), getPlayers(), getDistrictsContent(), ...SHOWN.map((s) => getSectionPlayers(s))]);
   const slots = buildSlots(top);
   const topSlugs = new Set(top.map((t) => t.slug));
   const directory = players.map((p) => {
@@ -98,6 +99,7 @@ export default async function PlayersPage() {
       {sections.map(({ section, cards, text }) => (
         <LevelPlayers key={section} section={section} players={cards} revealLabel={content.revealLabel} {...text} />
       ))}
+      <DistrictLinks {...districts} districts={districts.districts.map((x) => ({ ...x, players: players.filter((p) => sameDistrict(p.district, x.name)).length }))} />
       <PlayerDirectory players={directory} {...content.directory} />
     </div>
   );

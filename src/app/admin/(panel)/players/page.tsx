@@ -22,6 +22,9 @@ export default async function PlayersList() {
         <Link href="/admin/players/national" className={`${s.btn}`}>
           ▮ National players
         </Link>
+        <Link href="/admin/players/districts" className={`${s.btn}`}>
+          ⌂ Districts
+        </Link>
         <span className={s.help} style={{ alignSelf: "center" }}>
           {r.data ? `${r.data.filter((p) => p.topSeven).length} of 7 places filled · ${r.data.filter((p) => p.sections.includes("international")).length} International · ${r.data.filter((p) => p.sections.includes("national")).length} National` : ""}
         </span>

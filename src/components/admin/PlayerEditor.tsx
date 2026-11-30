@@ -55,7 +55,18 @@ const toRow = (r: NonNullable<PlayerInitial["results"]>[number]): ResultRow => (
 const blankRow = (): ResultRow => ({ event: "", year: String(new Date().getFullYear()), level: "national", category: "", place: "", outcome: "participated", position: "" });
 const num = (v: string) => (v.trim() === "" ? undefined : Number(v));
 
-export function PlayerEditor({ initial, isNew: startsNew }: { initial: PlayerInitial; isNew: boolean }) {
+/** Another player, for the "already added" check on a new player. */
+export interface ExistingPlayer {
+  slug: string;
+  name: string;
+  card?: "state" | "national" | "international";
+  district?: string;
+}
+
+const CARD_NAMES = { international: "an International player", national: "a National player", state: "a State player" } as const;
+const sameName = (a: string, b: string) => a.trim().toLowerCase().replace(/\s+/g, " ") === b.trim().toLowerCase().replace(/\s+/g, " ");
+
+export function PlayerEditor({ initial, isNew: startsNew, districts = [], existing = [] }: { initial: PlayerInitial; isNew: boolean; districts?: string[]; existing?: ExistingPlayer[] }) {
   const [isNew, setIsNew] = useState(startsNew);
   const [isDraft, setIsDraft] = useState(initial.draft ?? true);
   const [name, setName] = useState(initial.name ?? "");
@@ -138,6 +149,18 @@ export function PlayerEditor({ initial, isNew: startsNew }: { initial: PlayerIni
     <div className={s.form}>
       <Section title="Player">
         <TextInput label="Full name" value={name} onChange={setName} maxLength={60} placeholder="e.g. Pranjali Surduse" />
+        {isNew &&
+          existing
+            .filter((p) => name.trim().length > 2 && sameName(p.name, name))
+            .map((p) => (
+              <div key={p.slug} className={s.notice} role="status">
+                <b>{p.name} is already added</b> as {CARD_NAMES[p.card ?? "state"]}
+                {p.district ? ` (District: ${p.district})` : ""}. Don&apos;t add them twice: open their profile and set their District instead. Their photo and card stay as they are.{" "}
+                <Link href={`/admin/players/${p.slug}${district ? `?district=${encodeURIComponent(district)}` : ""}`} style={{ color: "var(--gold)", textDecoration: "underline" }}>
+                  {district ? `Add ${p.name.split(" ")[0]} to ${district}` : `Open ${p.name.split(" ")[0]}'s profile`}
+                </Link>
+              </div>
+            ))}
         <SlugField value={effectiveSlug} onChange={(v) => (setSlugTouched(true), setSlug(v))} prefix="/players/" locked={!isNew} title={name} />
         <div className={s.cols}>
           <Choice
@@ -150,7 +173,20 @@ export function PlayerEditor({ initial, isNew: startsNew }: { initial: PlayerIni
               { value: "", label: "Not set" },
             ]}
           />
-          <TextInput label="District" optional value={district} onChange={setDistrict} placeholder="e.g. Nagpur" help="District in Maharashtra — used by the District filter." />
+          <label className={s.field}>
+            <span className={s.label}>
+              District<span className={s.optional}>optional</span>
+            </span>
+            <select className={s.input} value={district} onChange={(e) => setDistrict(e.target.value)}>
+              <option value="">Not set</option>
+              {[...new Set([...districts, ...(district && !districts.some((d) => sameName(d, district)) ? [district] : [])])].map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+            <span className={s.help}>The player shows on this district&apos;s page (Players → Districts adds more districts).</span>
+          </label>
         </div>
       </Section>
 

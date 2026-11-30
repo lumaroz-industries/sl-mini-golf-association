@@ -510,6 +510,36 @@ export const PlayersPageContent = z
 export type PlayersPageContent = z.infer<typeof PlayersPageContent>;
 
 
+/* ------------------------------------------------------------- districts */
+
+/** A district of Maharashtra with its own page under Players (e.g. Chandrapur). */
+export const District = z.object({
+  slug,
+  name: z.string().trim().min(1).max(40),
+});
+export type District = z.infer<typeof District>;
+
+/**
+ * The "Players by district" section on the Players page and the district
+ * pages. A district's players are the players whose `district` is its name;
+ * its main official is an official whose level is `district-<slug>`.
+ */
+export const DistrictsContent = z
+  .object({
+    kicker: z.string().min(1),
+    heading: z.string().min(1),
+    intro: z.string().min(1),
+    districts: z.array(District).max(40).default([]),
+  })
+  .superRefine((c, ctx) => {
+    const slugs = c.districts.map((d) => d.slug);
+    if (new Set(slugs).size !== slugs.length) ctx.addIssue({ code: "custom", path: ["districts"], message: "Each district appears only once." });
+  });
+export type DistrictsContent = z.infer<typeof DistrictsContent>;
+
+/** The officials level that holds a district's main official. */
+export const districtLevel = (slug: string) => `district-${slug}`;
+
 /* ------------------------------------------------------------- officials */
 
 /**

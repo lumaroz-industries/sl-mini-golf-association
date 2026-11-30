@@ -2,7 +2,7 @@ import "server-only";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import { z } from "zod";
 import sharp from "sharp";
-import { ArticleFrontmatter, GalleryAlbumFile, GalleryManifest, Official, OfficialsPageContent, Player, PlayersPageContent, playerSections, UpdateFrontmatter, type PlayerSection } from "@/content/schema";
+import { ArticleFrontmatter, DistrictsContent, districtLevel, GalleryAlbumFile, GalleryManifest, Official, OfficialsPageContent, Player, PlayersPageContent, playerSections, UpdateFrontmatter, type PlayerSection } from "@/content/schema";
 import playersPage from "@/content/sources/local/players.json";
 import articleCategories from "@/content/sources/local/article-categories.json";
 import galleryCategories from "@/content/sources/local/gallery-categories.json";
@@ -557,7 +557,7 @@ export async function savePlayer(input: { mode: "create" | "edit"; data: Record<
   const storage = getStorage();
   const data = clean({ ...input.data });
   const slug = String(data.slug ?? "");
-  if (!SLUG.test(slug) || slug === "new" || slug === "top-7" || (playerSections as readonly string[]).includes(slug)) throw new ContentError("Choose a web address using lowercase letters, numbers and hyphens, e.g. first-last.");
+  if (!SLUG.test(slug) || slug === "new" || slug === "top-7" || slug === "districts" || (playerSections as readonly string[]).includes(slug)) throw new ContentError("Choose a web address using lowercase letters, numbers and hyphens, e.g. first-last.");
   const file = `${CONTENT}/players/${slug}.json`;
   const existing = await storage.readText(file);
   if (input.mode === "create" && existing !== null) throw new ContentError(`There is already a player at this web address (${slug}). Choose another.`);
@@ -577,6 +577,14 @@ export async function savePlayer(input: { mode: "create" | "edit"; data: Record<
   for (const old of await storage.list(folder)) if (!used(old) && !uploaded.has(old)) changes.push({ path: old, delete: true });
 
   const draft = data.draft === true;
+  // A published National or International player shows in that section on the
+  // Players page too: add them at the end if they aren't in it yet.
+  const card = data.card === "national" || data.card === "international" ? data.card : undefined;
+  if (card && !draft) {
+    const page = await readPlayersPage();
+    const sec = page[card] as LevelSection | undefined;
+    if (sec && !(sec.players ?? []).includes(slug)) changes.push({ path: PLAYERS_PAGE, text: JSON.stringify({ ...page, [card]: { ...sec, players: [...(sec.players ?? []), slug] } }, null, 2) + "\n" });
+  }
   const commit = await storage.commit(`Admin: ${draft ? "Save draft" : input.mode === "create" ? "Add" : "Edit"} player "${String(data.name)}"`, changes);
   return { slug, commit, draft };
 }
@@ -596,6 +604,33 @@ export async function deletePlayer(slug: string): Promise<string> {
   }
   if (next !== page) changes.push({ path: PLAYERS_PAGE, text: JSON.stringify(next, null, 2) + "\n" });
   return storage.commit(`Admin: Delete player "${String(p.name ?? slug)}"`, changes);
+}
+
+/* ---------------------------------------------------------------- districts */
+
+const DISTRICTS = `${CONTENT}/districts.json`;
+
+export async function readDistricts(): Promise<DistrictsContent> {
+  const text = await getStorage().readText(DISTRICTS);
+  if (!text) throw new ContentError("The districts settings are missing.");
+  return DistrictsContent.parse(JSON.parse(text));
+}
+
+/** Saves the district list (names and order). A district's players and official stay as they are. */
+export async function saveDistricts(list: unknown): Promise<{ commit: string }> {
+  if (!Array.isArray(list)) throw new ContentError("The district list is missing.");
+  const current = await readDistricts();
+  const districts = list.map((x) => {
+    const name = String((x as { name?: unknown })?.name ?? "").trim().replace(/\s+/g, " ");
+    const slug = String((x as { slug?: unknown })?.slug ?? "") || name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    return { slug, name };
+  });
+  for (const d of districts) if (!d.name || !SLUG.test(d.slug)) throw new ContentError("Each district needs a name (letters and spaces).");
+  const next = { ...current, districts };
+  const check = DistrictsContent.safeParse(next);
+  if (!check.success) throw new ContentError("Some details need fixing.", issuesOf(check.error));
+  const commit = await getStorage().commit("Admin: Update the districts", [{ path: DISTRICTS, text: JSON.stringify(next, null, 2) + "\n" }]);
+  return { commit };
 }
 
 /* ---------------------------------------------------------------- officials */
@@ -621,9 +656,10 @@ export interface OfficialListItem {
 
 /** Every official (drafts included), in page order, with the levels they can belong to. */
 export async function listOfficials(): Promise<{ levels: Array<{ id: string; title: string; subtitle: string }>; officials: OfficialListItem[] }> {
-  const f = await readOfficialsFile();
+  const [f, d] = await Promise.all([readOfficialsFile(), readDistricts()]);
   return {
-    levels: f.levels.map((l) => ({ id: l.id, title: l.title, subtitle: l.subtitle })),
+    // The Officials page's levels, then one per district (its main official, shown on the district's page).
+    levels: [...f.levels.map((l) => ({ id: l.id, title: l.title, subtitle: l.subtitle })), ...d.districts.map((x) => ({ id: districtLevel(x.slug), title: x.name, subtitle: "District page" }))],
     officials: f.officials.map((o) => ({
       id: String(o.id),
       name: String(o.name),
@@ -649,7 +685,8 @@ export async function saveOfficial(input: { mode: "create" | "edit"; data: Recor
   const parsed = Official.safeParse(data);
   if (!parsed.success) throw new ContentError("Some details need fixing.", issuesOf(parsed.error));
   const page = await readOfficialsFile();
-  if (!page.levels.some((l) => l.id === data.level)) throw new ContentError("Choose India or Maharashtra.");
+  const districts = await readDistricts();
+  if (!page.levels.some((l) => l.id === data.level) && !districts.districts.some((x) => districtLevel(x.slug) === data.level)) throw new ContentError("Choose India, Maharashtra or a district.");
   const at = page.officials.findIndex((o) => o.id === id);
   if (input.mode === "create" && at !== -1) throw new ContentError(`There is already an official with this web address (${id}). Choose another.`);
   if (input.mode === "edit" && at === -1) throw new ContentError("This official no longer exists — they may have been deleted.");

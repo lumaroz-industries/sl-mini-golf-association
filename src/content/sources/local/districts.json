@@ -1,0 +1,11 @@
+{
+  "kicker": "Players by district",
+  "heading": "Across Maharashtra",
+  "intro": "Pick a district to meet its players and the official who leads mini golf there.",
+  "districts": [
+    {
+      "slug": "chandrapur",
+      "name": "Chandrapur"
+    }
+  ]
+}

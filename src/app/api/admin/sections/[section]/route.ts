@@ -5,7 +5,7 @@ import { assertSectionPins } from "@/lib/admin/locks";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-/** Publish a level section — international, national or state (body: { players: [slug, …] } in order). */
+/** Publish a level section — international or national (body: { players: [slug, …] } in order). */
 export async function PUT(req: Request, { params }: { params: Promise<{ section: string }> }) {
   const denied = await guard(req);
   if (denied) return denied;
