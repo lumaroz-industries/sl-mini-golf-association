@@ -65,6 +65,20 @@ export function getStorage(): Storage {
 
 /* ------------------------------------------------------------------ GitHub */
 
+/*
+ * GitHub allows 5,000 API requests an hour. Reading files one by one (two
+ * requests each) used that up quickly on pages that list every player, so:
+ * the branch's file tree is read once and shared (re-checked every few
+ * seconds), and file contents are kept by their content hash (they never
+ * change, so a file is only downloaded again after it is edited).
+ */
+const blobCache = new Map<string, Buffer>();
+const BLOB_CACHE_MAX = 600;
+type CachedTree = { head: string; at: number; entries: Array<{ path: string; type: string; sha: string }> };
+let treeCache: CachedTree | null = null;
+let treeLoading: Promise<CachedTree> | null = null;
+const TREE_FRESH_MS = 4000;
+
 function githubStorage(token: string, repo: string, branch: string, api: string): Storage {
   const base = `${api}/repos/${repo}`;
 
@@ -82,8 +96,13 @@ function githubStorage(token: string, repo: string, branch: string, api: string)
     });
     if (!res.ok) {
       const text = await res.text().catch(() => "");
+      const limited = (res.status === 403 || res.status === 429) && (res.headers.get("x-ratelimit-remaining") === "0" || /rate limit/i.test(text));
+      const reset = Number(res.headers.get("x-ratelimit-reset") ?? 0) * 1000;
+      const mins = reset ? Math.max(1, Math.ceil((reset - Date.now()) / 60000)) : 0;
       const err = new StorageError(
-        res.status === 401 || res.status === 403
+        limited
+          ? `GitHub is busy: the hourly limit for the admin was reached. Please try again${mins ? ` in about ${mins} minute${mins === 1 ? "" : "s"}` : " in a few minutes"}.`
+          : res.status === 401 || res.status === 403
           ? "GitHub refused the request — check that ADMIN_GITHUB_TOKEN is valid and can write to the repository."
           : res.status === 404
             ? "not-found"
@@ -101,24 +120,29 @@ function githubStorage(token: string, repo: string, branch: string, api: string)
     const commit = await gh<{ tree: { sha: string } }>("GET", `/git/commits/${ref.object.sha}`);
     return { head: ref.object.sha, tree: commit.tree.sha };
   };
-  const fullTree = async () => {
-    const { tree } = await headTree();
-    const t = await gh<{ tree: TreeEntry[]; truncated: boolean }>("GET", `/git/trees/${tree}?recursive=1`);
-    return t.tree.filter((e) => e.type === "blob");
-  };
   const blobBySha = async (sha: string) => {
+    const hit = blobCache.get(sha);
+    if (hit) return hit;
     const b = await gh<{ content: string; encoding: string }>("GET", `/git/blobs/${sha}`);
-    return Buffer.from(b.content, b.encoding === "base64" ? "base64" : "utf8");
+    const buf = Buffer.from(b.content, b.encoding === "base64" ? "base64" : "utf8");
+    if (blobCache.size >= BLOB_CACHE_MAX) blobCache.delete(blobCache.keys().next().value!);
+    blobCache.set(sha, buf);
+    return buf;
   };
-  const fileSha = async (file: string) => {
-    try {
-      const r = await gh<{ sha: string; type: string }>("GET", `/contents/${file.split("/").map(encodeURIComponent).join("/")}?ref=${encodeURIComponent(branch)}`);
-      return r.type === "file" ? r.sha : null;
-    } catch (e) {
-      if ((e as { status?: number }).status === 404) return null;
-      throw e;
-    }
+  /** The branch's files, shared by every read in the next few seconds (one request when nothing changed). */
+  const tree = async (): Promise<CachedTree> => {
+    if (treeCache && Date.now() - treeCache.at < TREE_FRESH_MS) return treeCache;
+    if (treeLoading) return treeLoading;
+    treeLoading = (async () => {
+      const ref = await gh<{ object: { sha: string } }>("GET", `/git/ref/heads/${encodeURIComponent(branch)}`);
+      if (treeCache && treeCache.head === ref.object.sha) return (treeCache = { ...treeCache, at: Date.now() });
+      const commit = await gh<{ tree: { sha: string } }>("GET", `/git/commits/${ref.object.sha}`);
+      const t = await gh<{ tree: TreeEntry[] }>("GET", `/git/trees/${commit.tree.sha}?recursive=1`);
+      return (treeCache = { head: ref.object.sha, at: Date.now(), entries: t.tree.filter((e) => e.type === "blob") });
+    })().finally(() => (treeLoading = null));
+    return treeLoading;
   };
+  const fileSha = async (file: string) => (await tree()).entries.find((e) => e.path === file)?.sha ?? null;
 
   return {
     kind: "github",
@@ -132,7 +156,7 @@ function githubStorage(token: string, repo: string, branch: string, api: string)
     },
     async list(folder) {
       const prefix = folder.replace(/\/$/, "") + "/";
-      return (await fullTree()).filter((e) => e.path.startsWith(prefix)).map((e) => e.path);
+      return (await tree()).entries.filter((e) => e.path.startsWith(prefix)).map((e) => e.path);
     },
     async putBinary(data) {
       const r = await gh<{ sha: string }>("POST", "/git/blobs", { content: data.toString("base64"), encoding: "base64" });
@@ -160,6 +184,7 @@ function githubStorage(token: string, repo: string, branch: string, api: string)
         const commit = await gh<{ sha: string }>("POST", "/git/commits", { message, tree: newTree.sha, parents: [head] });
         try {
           await gh("PATCH", `/git/refs/heads/${encodeURIComponent(branch)}`, { sha: commit.sha, force: false });
+          treeCache = null; // the next read sees the new files
           return commit.sha;
         } catch (e) {
           // Someone else committed in between: rebuild on top of the new head once.
