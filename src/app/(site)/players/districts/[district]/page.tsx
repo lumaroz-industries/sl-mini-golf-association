@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ district:
 export default async function DistrictPage({ params }: { params: Promise<{ district: string }> }) {
   const district = await getDistrict((await params).district);
   if (!district) notFound();
-  const [officials, players, officialsPage] = await Promise.all([getDistrictOfficials(district.slug), getDistrictPlayers(district.name), getOfficialsPageContent()]);
+  const [officials, players, officialsPage] = await Promise.all([getDistrictOfficials(district.slug), getDistrictPlayers(district), getOfficialsPageContent()]);
   const cards: DistrictPlayer[] = players.map((p) => ({
     slug: p.slug,
     name: p.name,

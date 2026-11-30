@@ -624,7 +624,9 @@ export async function saveDistricts(list: unknown): Promise<{ commit: string }> 
     const name = String((x as { name?: unknown })?.name ?? "").trim().replace(/\s+/g, " ");
     const slug = String((x as { slug?: unknown })?.slug ?? "") || name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     const official = String((x as { official?: unknown })?.official ?? "").trim();
-    return { slug, name, ...(official ? { official } : {}) };
+    // Keep each district's arranged player order (it is saved on its own page).
+    const order = current.districts.find((c) => c.slug === slug)?.order;
+    return { slug, name, ...(official ? { official } : {}), ...(order?.length ? { order } : {}) };
   });
   for (const d of districts) if (!d.name || !SLUG.test(d.slug)) throw new ContentError("Each district needs a name (letters and spaces).");
   const officialIds = new Set((await readOfficialsFile()).officials.map((o) => String(o.id)));
@@ -633,6 +635,20 @@ export async function saveDistricts(list: unknown): Promise<{ commit: string }> 
   const check = DistrictsContent.safeParse(next);
   if (!check.success) throw new ContentError("Some details need fixing.", issuesOf(check.error));
   const commit = await getStorage().commit("Admin: Update the districts", [{ path: DISTRICTS, text: JSON.stringify(next, null, 2) + "\n" }]);
+  return { commit };
+}
+
+/** Saves the order of a district's players on its page. */
+export async function saveDistrictOrder(slug: string, list: unknown): Promise<{ commit: string }> {
+  if (!Array.isArray(list) || list.some((x) => typeof x !== "string" || !SLUG.test(x))) throw new ContentError("The player order is missing.");
+  const current = await readDistricts();
+  const district = current.districts.find((d) => d.slug === slug);
+  if (!district) throw new ContentError("This district no longer exists.");
+  const order = [...new Set(list as string[])];
+  const next = { ...current, districts: current.districts.map((d) => (d.slug === slug ? { ...d, order } : d)) };
+  const check = DistrictsContent.safeParse(next);
+  if (!check.success) throw new ContentError("Some details need fixing.", issuesOf(check.error));
+  const commit = await getStorage().commit(`Admin: Arrange the ${district.name} players`, [{ path: DISTRICTS, text: JSON.stringify(next, null, 2) + "\n" }]);
   return { commit };
 }
 

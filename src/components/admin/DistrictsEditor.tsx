@@ -76,6 +76,11 @@ export function DistrictsEditor({ initial, officials }: { initial: Row[]; offici
                   + New official
                 </Link>
               )}
+              {initial.some((x) => x.slug === r.slug) && (
+                <Link className={`${s.btn} ${s.small}`} href={`/admin/players/districts/${r.slug}`}>
+                  ⇅ Arrange players
+                </Link>
+              )}
               <Link className={`${s.btn} ${s.small}`} href={`/admin/players/new?district=${encodeURIComponent(r.name)}`}>
                 + Add player
               </Link>

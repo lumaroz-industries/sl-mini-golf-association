@@ -518,6 +518,8 @@ export const District = z.object({
   name: z.string().trim().min(1).max(40),
   /** The district's main official: the id of an official already on the Officials page (same card and photo). */
   official: z.string().min(1).optional(),
+  /** The order of the district's players on its page (others follow: International, National, State, A–Z). */
+  order: z.array(slug).max(300).optional(),
 });
 export type District = z.infer<typeof District>;
 

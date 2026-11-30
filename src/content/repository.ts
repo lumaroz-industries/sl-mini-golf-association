@@ -270,10 +270,17 @@ export async function getDistrict(slug: string) {
 /** Same district name, ignoring case and spaces ("chandrapur " = "Chandrapur"). */
 export const sameDistrict = (a?: string, b?: string) => !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
 
-/** A district's players (published), International first, then National, then State; A–Z within each. */
-export async function getDistrictPlayers(name: string) {
-  const order = { international: 0, national: 1, state: 2 } as const;
-  return (await getPlayers()).filter((p) => sameDistrict(p.district, name)).sort((a, b) => order[a.card ?? "state"] - order[b.card ?? "state"] || a.name.localeCompare(b.name));
+/**
+ * A district's players (published): in the order arranged in the admin, then
+ * anyone not arranged yet — International, then National, then State, A–Z.
+ */
+export async function getDistrictPlayers(district: { name: string; order?: string[] }) {
+  const level = { international: 0, national: 1, state: 2 } as const;
+  const at = new Map((district.order ?? []).map((slug, i) => [slug, i]));
+  const rank = (slug: string) => at.get(slug) ?? Infinity;
+  return (await getPlayers())
+    .filter((p) => sameDistrict(p.district, district.name))
+    .sort((a, b) => rank(a.slug) - rank(b.slug) || level[a.card ?? "state"] - level[b.card ?? "state"] || a.name.localeCompare(b.name));
 }
 
 /** A district's main official(s): the official picked for it, then any official at the district's level. */
