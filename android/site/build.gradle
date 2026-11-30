@@ -10,7 +10,7 @@ plugins {
 }
 
 // The website the app opens. Change this (and rebuild) only if the site moves to a new domain.
-def siteHost = "sl-mini-golf-association.vercel.app"
+def siteHost = "sl-minigolf.sl-minigolf-association.workers.dev"
 
 android {
     namespace "com.slminigolfassociation.app"
