@@ -1,8 +1,15 @@
 {
   "slug": "shreya-musale",
   "name": "Shreya Musale",
+  "gender": "female",
   "district": "Chandrapur",
   "card": "national",
+  "photo": {
+    "src": "/players/shreya-musale/shreya-musale-card-1mff.webp",
+    "alt": "Shreya Musale",
+    "width": 960,
+    "height": 1200
+  },
   "medals": {
     "gold": 5,
     "silver": 3,
