@@ -4,6 +4,12 @@
   "gender": "female",
   "district": "Chandrapur",
   "card": "national",
+  "photo": {
+    "src": "/players/chetsi-khakse/chetsi-khakse-card-wtkd.webp",
+    "alt": "Chetsi Khakse",
+    "width": 960,
+    "height": 1200
+  },
   "medals": {
     "gold": 2,
     "silver": 1
