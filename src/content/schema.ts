@@ -516,13 +516,16 @@ export type PlayersPageContent = z.infer<typeof PlayersPageContent>;
 export const District = z.object({
   slug,
   name: z.string().trim().min(1).max(40),
+  /** The district's main official: the id of an official already on the Officials page (same card and photo). */
+  official: z.string().min(1).optional(),
 });
 export type District = z.infer<typeof District>;
 
 /**
  * The "Players by district" section on the Players page and the district
  * pages. A district's players are the players whose `district` is its name;
- * its main official is an official whose level is `district-<slug>`.
+ * its main official is the official picked in `official` (or any official
+ * whose level is `district-<slug>`).
  */
 export const DistrictsContent = z
   .object({

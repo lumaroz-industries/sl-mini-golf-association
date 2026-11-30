@@ -623,9 +623,12 @@ export async function saveDistricts(list: unknown): Promise<{ commit: string }> 
   const districts = list.map((x) => {
     const name = String((x as { name?: unknown })?.name ?? "").trim().replace(/\s+/g, " ");
     const slug = String((x as { slug?: unknown })?.slug ?? "") || name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    return { slug, name };
+    const official = String((x as { official?: unknown })?.official ?? "").trim();
+    return { slug, name, ...(official ? { official } : {}) };
   });
   for (const d of districts) if (!d.name || !SLUG.test(d.slug)) throw new ContentError("Each district needs a name (letters and spaces).");
+  const officialIds = new Set((await readOfficialsFile()).officials.map((o) => String(o.id)));
+  for (const d of districts) if (d.official && !officialIds.has(d.official)) throw new ContentError(`The official picked for ${d.name} no longer exists — pick another.`);
   const next = { ...current, districts };
   const check = DistrictsContent.safeParse(next);
   if (!check.success) throw new ContentError("Some details need fixing.", issuesOf(check.error));

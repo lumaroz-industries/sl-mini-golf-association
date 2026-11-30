@@ -5,24 +5,26 @@ import { useState } from "react";
 import { api } from "./client";
 import s from "./admin.module.css";
 
-type Row = { slug: string; name: string; players: number; official?: { id: string; name: string; role: string } };
+type Row = { slug: string; name: string; official: string; players: number; own?: { id: string; name: string; role: string } };
+type OfficialOption = { id: string; name: string; role: string };
 
 const slugOf = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 /** Add, rename, reorder and remove districts; links to each one's official and players. */
-export function DistrictsEditor({ initial }: { initial: Row[] }) {
+export function DistrictsEditor({ initial, officials }: { initial: Row[]; officials: OfficialOption[] }) {
   const [rows, setRows] = useState(initial);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string }>();
-  const changed = JSON.stringify(rows.map((r) => [r.slug, r.name])) !== JSON.stringify(initial.map((r) => [r.slug, r.name]));
+  const key = (list: Row[]) => JSON.stringify(list.map((r) => [r.slug, r.name, r.official]));
+  const changed = key(rows) !== key(initial);
 
   const add = () => {
     const n = name.trim().replace(/\s+/g, " ");
     if (!n) return;
     const slug = slugOf(n);
     if (!slug || rows.some((r) => r.slug === slug)) return setMsg({ ok: false, text: `${n} is already in the list.` });
-    setRows([...rows, { slug, name: n, players: 0 }]);
+    setRows([...rows, { slug, name: n, official: "", players: 0 }]);
     setName("");
     setMsg(undefined);
   };
@@ -36,7 +38,7 @@ export function DistrictsEditor({ initial }: { initial: Row[] }) {
   const save = async () => {
     setBusy(true);
     setMsg(undefined);
-    const r = await api("PUT", "/api/admin/districts", { districts: rows.map(({ slug, name }) => ({ slug, name })) });
+    const r = await api("PUT", "/api/admin/districts", { districts: rows.map(({ slug, name, official }) => ({ slug, name, official })) });
     setBusy(false);
     setMsg(r.ok ? { ok: true, text: "Published. The website updates in a minute or two." } : { ok: false, text: String(r.message ?? "Couldn't save.") });
   };
@@ -55,13 +57,23 @@ export function DistrictsEditor({ initial }: { initial: Row[] }) {
               </p>
             </div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-              {r.official ? (
-                <Link className={`${s.btn} ${s.small}`} href={`/admin/officials/${r.official.id}`}>
-                  Official: {r.official.name}
-                </Link>
-              ) : (
+              <select
+                className={s.input}
+                style={{ width: "auto", minWidth: 220 }}
+                aria-label={`Main official of ${r.name}`}
+                value={r.official}
+                onChange={(e) => setRows(rows.map((x, k) => (k === i ? { ...x, official: e.target.value } : x)))}
+              >
+                <option value="">{r.own ? `Main official: ${r.own.name}` : "Main official: none yet"}</option>
+                {officials.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.name} · {o.role}
+                  </option>
+                ))}
+              </select>
+              {!r.official && !r.own && (
                 <Link className={`${s.btn} ${s.small}`} href={`/admin/officials/new?level=district-${r.slug}`}>
-                  + Add main official
+                  + New official
                 </Link>
               )}
               <Link className={`${s.btn} ${s.small}`} href={`/admin/players/new?district=${encodeURIComponent(r.name)}`}>
@@ -100,7 +112,7 @@ export function DistrictsEditor({ initial }: { initial: Row[] }) {
         {msg && <p className={`${s.help} ${msg.ok ? s.ok : s.err}`}>{msg.text}</p>}
       </div>
       <p className={s.help}>
-        Renaming a district: also update the District of its players (in their profiles) so they stay on its page. A district&apos;s main official is managed with the other officials (Officials), under the district&apos;s name.
+        Renaming a district: also update the District of its players (in their profiles) so they stay on its page. The main official: pick someone already on the Officials page (their card and photo are reused, and they stay on the Officials page), or add a new official just for the district.
       </p>
     </div>
   );

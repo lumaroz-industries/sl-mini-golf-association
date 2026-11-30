@@ -5,7 +5,8 @@
   "districts": [
     {
       "slug": "chandrapur",
-      "name": "Chandrapur"
+      "name": "Chandrapur",
+      "official": "pritam-chaudhari"
     }
   ]
 }

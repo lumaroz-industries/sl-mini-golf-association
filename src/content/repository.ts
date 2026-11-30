@@ -276,9 +276,11 @@ export async function getDistrictPlayers(name: string) {
   return (await getPlayers()).filter((p) => sameDistrict(p.district, name)).sort((a, b) => order[a.card ?? "state"] - order[b.card ?? "state"] || a.name.localeCompare(b.name));
 }
 
-/** A district's main official(s): officials whose level is the district's. */
+/** A district's main official(s): the official picked for it, then any official at the district's level. */
 export async function getDistrictOfficials(slug: string) {
-  return (await getOfficialsPageContent()).officials.filter((o) => o.level === districtLevel(slug));
+  const [district, { officials }] = await Promise.all([getDistrict(slug), getOfficialsPageContent()]);
+  const picked = officials.filter((o) => o.id === district?.official);
+  return [...picked, ...officials.filter((o) => o.level === districtLevel(slug) && o.id !== district?.official)];
 }
 
 /** A level section's players (International, National or State), in the admins' order (unknown or draft players are left out). */
