@@ -151,6 +151,9 @@
 .upright {
   display: block;
   transform: translate(-50%, -50%);
+  /* Spin around the bubble's own centre (after it is centred on its spot),
+     so it stays exactly on its ring instead of wobbling off it. */
+  transform-origin: 0 0;
   animation: spin 60s linear infinite reverse;
 }
 
