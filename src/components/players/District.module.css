@@ -282,31 +282,6 @@ a.card:hover {
   color: rgb(255 255 255 / 0.5);
 }
 
-.badge {
-  position: absolute;
-  left: 8px;
-  top: 8px;
-  padding: 4px 9px;
-  border-radius: 999px;
-  font-size: 0.62rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #062018;
-  background: linear-gradient(135deg, #ffffff, #8ce2c0 60%, #3aa87f);
-  box-shadow: 0 4px 12px -4px rgb(0 0 0 / 0.6);
-}
-
-.badge[data-level="international"] {
-  color: #0d1b26;
-  background: linear-gradient(135deg, #ffffff, #d6ecfa 50%, #8fb9d6);
-}
-
-.badge[data-level="national"] {
-  color: #1a1206;
-  background: linear-gradient(135deg, #fff6dc, #e9cf8a 45%, #c79a4e);
-}
-
 .name {
   padding-inline: 4px;
   font-family: var(--font-display);

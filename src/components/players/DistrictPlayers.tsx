@@ -22,7 +22,6 @@ const FILTERS = [
   { id: "state", label: "State" },
 ] as const;
 type Filter = (typeof FILTERS)[number]["id"];
-const LEVEL = { international: "International", national: "National", state: "State" } as const;
 const KINDS: MedalKind[] = ["gold", "silver", "bronze"];
 
 /**
@@ -54,9 +53,6 @@ export function DistrictPlayers({ players, district }: { players: DistrictPlayer
               <>
                 <span className={d.photo}>
                   {p.photo ? <Image src={p.photo} alt="" fill sizes="(max-width: 640px) 46vw, 220px" /> : <span className={d.initials}>{p.initials}</span>}
-                  <span className={d.badge} data-level={p.level}>
-                    {LEVEL[p.level]}
-                  </span>
                 </span>
                 <span className={d.name}>{p.name}</span>
                 <span className={d.medals} aria-label="Medals">
