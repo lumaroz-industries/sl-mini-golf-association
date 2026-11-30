@@ -3,6 +3,12 @@
   "name": "Aryan Gohane",
   "district": "Chandrapur",
   "card": "national",
+  "photo": {
+    "src": "/players/aryan-gohane/aryan-gohane-card-wbbz.webp",
+    "alt": "Aryan Gohane",
+    "width": 960,
+    "height": 1200
+  },
   "medals": {
     "gold": 1,
     "silver": 2
