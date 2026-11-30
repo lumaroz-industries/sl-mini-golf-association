@@ -6,7 +6,21 @@
     {
       "slug": "chandrapur",
       "name": "Chandrapur",
-      "official": "pritam-chaudhari"
+      "official": "pritam-chaudhari",
+      "order": [
+        "sneha-bonde",
+        "tushar-pahanpate",
+        "chetsi-khakse",
+        "shourya-patil",
+        "harshal-bothara",
+        "sarthak-khoke",
+        "trisha-khaire",
+        "aryan-gohane",
+        "genesis-francis",
+        "piyush-dhote",
+        "shreya-musale",
+        "yash-gulabe"
+      ]
     }
   ]
 }
