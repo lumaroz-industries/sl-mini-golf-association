@@ -3,6 +3,54 @@
   "redirects": [
     {
       "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "referer",
+          "value": "android-app://com\\.slminigolfassociation\\.app.*"
+        }
+      ],
+      "destination": "https://sl-minigolf.sl-minigolf-association.workers.dev/?app-update=site",
+      "permanent": false
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "header",
+          "key": "referer",
+          "value": "android-app://com\\.slminigolfassociation\\.app.*"
+        }
+      ],
+      "destination": "https://sl-minigolf.sl-minigolf-association.workers.dev/:path*?app-update=site",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "referer",
+          "value": "android-app://com\\.slminigolfassociation\\.admin.*"
+        }
+      ],
+      "destination": "https://sl-minigolf.sl-minigolf-association.workers.dev/?app-update=admin",
+      "permanent": false
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "header",
+          "key": "referer",
+          "value": "android-app://com\\.slminigolfassociation\\.admin.*"
+        }
+      ],
+      "destination": "https://sl-minigolf.sl-minigolf-association.workers.dev/:path*?app-update=admin",
+      "permanent": false
+    },
+    {
+      "source": "/",
       "destination": "https://sl-minigolf.sl-minigolf-association.workers.dev/",
       "permanent": true
     },
