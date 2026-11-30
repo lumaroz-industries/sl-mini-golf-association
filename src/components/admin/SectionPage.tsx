@@ -6,11 +6,10 @@ import { SectionEditor } from "./SectionEditor";
 const TEXT = {
   international: { title: "International players", where: "below the Top 7" },
   national: { title: "National players", where: "below the International players" },
-  state: { title: "State players", where: "below the National players" },
 } as const;
 
-/** The admin page for one level section (International, National or State players). */
-export async function SectionPage({ section }: { section: "international" | "national" | "state" }) {
+/** The admin page for one level section (International or National players). */
+export async function SectionPage({ section }: { section: "international" | "national" }) {
   const r = await attempt(async () => {
     const [list, players, pins] = await Promise.all([readSection(section), listPlayers(), readPins()]);
     return { list, players, pins: pins[section] };

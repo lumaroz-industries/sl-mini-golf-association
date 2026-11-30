@@ -3,8 +3,8 @@ import { findNavItem } from "@/config/navigation";
 import { getPlayers, getPlayersPageContent, getSectionPlayers, getTopSeven } from "@/content/repository";
 import { playerSections, type PlayerSection } from "@/content/schema";
 
-/** Level sections shown on the page. The State section is hidden for now (still managed in the admin). */
-const SHOWN: PlayerSection[] = playerSections.filter((s) => s !== "state");
+/** Level sections shown on the page, in order. */
+const SHOWN: readonly PlayerSection[] = playerSections;
 import { PlayerDirectory } from "@/components/players/PlayerDirectory";
 import { MedalDefs } from "@/components/players/MedalDefs";
 import { initialsOf, medalTotals, totalMedals } from "@/lib/players";

@@ -438,7 +438,7 @@ export const FeaturedSlot = z.object({
 });
 export type FeaturedSlot = z.infer<typeof FeaturedSlot>;
 
-/** One of the level sections on the Players page (International, National, State): its text and its players, in order. */
+/** One of the level sections on the Players page (International, National): its text and its players, in order. */
 const levelSection = (defaults: { kicker: string; heading: string; intro: string; emptyBody: string }) =>
   z
     .object({
@@ -451,7 +451,7 @@ const levelSection = (defaults: { kicker: string; heading: string; intro: string
     .default({ ...defaults, players: [] });
 
 /** The level sections below the Top 7, in page order. */
-export const playerSections = ["international", "national", "state"] as const;
+export const playerSections = ["international", "national"] as const;
 export type PlayerSection = (typeof playerSections)[number];
 
 export const PlayersPageContent = z
@@ -481,13 +481,6 @@ export const PlayersPageContent = z
       heading: "Playing for India",
       intro: "Maharashtra's players who compete at national level. Tap a card to turn it over.",
       emptyBody: "Maharashtra's national players will be added here soon.",
-    }),
-    /** The State players section (below National): Maharashtra's players at state level. */
-    state: levelSection({
-      kicker: "State players",
-      heading: "Pride of Maharashtra",
-      intro: "Maharashtra's players who compete at state level. Tap a card to turn it over.",
-      emptyBody: "Maharashtra's state players will be added here soon.",
     }),
     directory: z.object({
       kicker: z.string().min(1),

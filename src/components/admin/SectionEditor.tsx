@@ -25,14 +25,14 @@ const initials = (name: string) =>
     .toUpperCase();
 
 /**
- * Choose a level section (International, National or State players): who is in it and in what order
+ * Choose a level section (International or National players): who is in it and in what order
  * (the same order as on the website). Drag a card, or use the arrows, to
  * reorder. A player can be locked at their position with the lock password:
  * they then stay there while everyone else moves around them.
  */
-const LABEL = { international: "International", national: "National", state: "State" } as const;
+const LABEL = { international: "International", national: "National" } as const;
 
-export function SectionEditor({ section, initial, players, pins: initialPins }: { section: "international" | "national" | "state"; initial: string[]; players: IntlPlayer[]; pins: Record<string, number> }) {
+export function SectionEditor({ section, initial, players, pins: initialPins }: { section: "international" | "national"; initial: string[]; players: IntlPlayer[]; pins: Record<string, number> }) {
   const label = LABEL[section];
   const [list, setList] = useState(initial);
   const [pins, setPins] = useState(initialPins);
