@@ -1,8 +1,15 @@
 {
   "slug": "sarthak-khoke",
   "name": "Sarthak Khoke",
+  "gender": "male",
   "district": "Chandrapur",
   "card": "national",
+  "photo": {
+    "src": "/players/sarthak-khoke/sarthak-khoke-card-uj5g.webp",
+    "alt": "Sarthak Khoke",
+    "width": 960,
+    "height": 1200
+  },
   "medals": {
     "gold": 1,
     "silver": 2
