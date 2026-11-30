@@ -1,8 +1,15 @@
 {
   "slug": "genesis-francis",
   "name": "Genesis Francis",
+  "gender": "female",
   "district": "Chandrapur",
   "card": "national",
+  "photo": {
+    "src": "/players/genesis-francis/genesis-francis-card-ow1z.webp",
+    "alt": "Genesis Francis",
+    "width": 960,
+    "height": 1200
+  },
   "medals": {
     "gold": 2,
     "silver": 1
