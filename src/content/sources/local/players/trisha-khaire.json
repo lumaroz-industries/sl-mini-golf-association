@@ -1,8 +1,15 @@
 {
   "slug": "trisha-khaire",
   "name": "Trisha Khaire",
+  "gender": "female",
   "district": "Chandrapur",
   "card": "national",
+  "photo": {
+    "src": "/players/trisha-khaire/trisha-khaire-card-b6tb.webp",
+    "alt": "Trisha Khaire",
+    "width": 960,
+    "height": 1200
+  },
   "medals": {
     "gold": 2,
     "silver": 1
