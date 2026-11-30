@@ -4,8 +4,9 @@
   "district": "Chandrapur",
   "card": "national",
   "medals": {
-    "gold": 2,
-    "silver": 1
+    "gold": 5,
+    "silver": 3,
+    "bronze": 1
   },
   "results": [],
   "draft": false
