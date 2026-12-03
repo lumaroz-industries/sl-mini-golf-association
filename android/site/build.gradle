@@ -26,7 +26,7 @@ android {
 
         manifestPlaceholders = [
             hostName  : siteHost,
-            defaultUrl: "https://" + siteHost + "/",
+            defaultUrl: "https://" + siteHost + "/?source=app",
         ]
         resValue "string", "asset_statements",
             "[{ \\\"relation\\\": [\\\"delegate_permission/common.handle_all_urls\\\"], \\\"target\\\": { \\\"namespace\\\": \\\"web\\\", \\\"site\\\": \\\"https://" + siteHost + "\\\" } }]"
