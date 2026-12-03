@@ -10,7 +10,7 @@
           "value": "android-app://com\\.slminigolfassociation\\.app.*"
         }
       ],
-      "destination": "https://sl-minigolf.sl-minigolf-association.workers.dev/?app-update=site",
+      "destination": "https://sl.minigolf-association.workers.dev/?app-update=site",
       "permanent": false
     },
     {
@@ -22,7 +22,7 @@
           "value": "android-app://com\\.slminigolfassociation\\.app.*"
         }
       ],
-      "destination": "https://sl-minigolf.sl-minigolf-association.workers.dev/:path*?app-update=site",
+      "destination": "https://sl.minigolf-association.workers.dev/:path*?app-update=site",
       "permanent": false
     },
     {
@@ -34,7 +34,7 @@
           "value": "android-app://com\\.slminigolfassociation\\.admin.*"
         }
       ],
-      "destination": "https://sl-minigolf.sl-minigolf-association.workers.dev/?app-update=admin",
+      "destination": "https://sl.minigolf-association.workers.dev/?app-update=admin",
       "permanent": false
     },
     {
@@ -46,17 +46,17 @@
           "value": "android-app://com\\.slminigolfassociation\\.admin.*"
         }
       ],
-      "destination": "https://sl-minigolf.sl-minigolf-association.workers.dev/:path*?app-update=admin",
+      "destination": "https://sl.minigolf-association.workers.dev/:path*?app-update=admin",
       "permanent": false
     },
     {
       "source": "/",
-      "destination": "https://sl-minigolf.sl-minigolf-association.workers.dev/",
+      "destination": "https://sl.minigolf-association.workers.dev/",
       "permanent": true
     },
     {
       "source": "/:path*",
-      "destination": "https://sl-minigolf.sl-minigolf-association.workers.dev/:path*",
+      "destination": "https://sl.minigolf-association.workers.dev/:path*",
       "permanent": true
     }
   ]

@@ -9,7 +9,7 @@ plugins {
 }
 
 // The website the app opens. Change this (and rebuild) only if the site moves to a new domain.
-def siteHost = "sl-minigolf.sl-minigolf-association.workers.dev"
+def siteHost = "sl.minigolf-association.workers.dev"
 
 android {
     namespace "com.slminigolfassociation.admin"
